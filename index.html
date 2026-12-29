@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benefits finder demonstration</title>
+<meta name="claude:search" content="A working demonstration of a benefits finder. A person answers household questions once and sees which programs may fit, with reasons. Staff can edit rules, test them, publish and undo. White page with a cobalt header and marigold accents. Uses invented households only.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<aside class="demo" aria-label="Demonstration notice"><strong>Demonstration only.</strong> This is not a Cherokee Nation service. Every household here is invented. For real help, call Human Services at 918-453-5422.</aside>
+<header>
+  <p class="brand">Benefits finder <span id="nation"></span></p>
+  <nav aria-label="Main"><a href="#find">Find help</a><a href="#staff">Staff rules</a><a href="#activity">Activity</a><a href="#about">How it works</a></nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section id="v-find">
+  <div class="hero"><h1 data-s="title"></h1><p data-s="intro"></p>
+    <div class="try"><label for="preset">Try an invented household</label><select id="preset"></select></div>
+  </div>
+  <div class="two">
+    <form id="form" autocomplete="off"></form>
+    <div><h2 id="rh" tabindex="-1" data-s="results"></h2><p id="live" role="status"></p><div id="results"></div>
+      <button type="button" id="sumBtn" class="btn" data-s="summary"></button></div>
+  </div>
+  <div id="summary" hidden></div>
+</section>
+
+<section id="v-staff" hidden>
+  <div class="hero"><h1 tabindex="-1">Staff rules</h1><p>Change a rule in plain language, test it, then publish. No developer is needed.</p></div>
+  <div class="two staff">
+    <div>
+      <div class="field"><label for="prog">Program</label><select id="prog"></select></div>
+      <h2>Rules for this program</h2><div id="editor"></div>
+      <details id="newProg"><summary>Add a program</summary>
+        <div class="field"><label for="npName">Program name</label><input id="npName"></div>
+        <div class="field"><label for="npSum">One-line description</label><input id="npSum"></div>
+        <button type="button" class="btn" id="npAdd">Add to draft</button></details>
+    </div>
+    <div>
+      <h2>Test and publish</h2>
+      <p id="draftState" role="status"></p>
+      <div id="tests"></div>
+      <div class="field"><label for="who">Your name or role</label><input id="who" autocomplete="off" value="Program approver (sample)"></div>
+      <div class="field"><label for="note">What changed, and why?</label><input id="note" autocomplete="off"></div>
+      <div class="row"><button type="button" class="btn main" id="publish">Publish</button><button type="button" class="btn" id="discard">Discard draft</button></div>
+      <p id="pubMsg" role="alert"></p>
+      <h2>Change history</h2><ol id="history" class="history"></ol>
+      <h2>Take the data with you</h2>
+      <p>Rules, wording and history in an open format (JSON). Load it in another copy to move everything.</p>
+      <div class="row"><button type="button" class="btn" id="exp">Export</button><button type="button" class="btn" id="imp">Load the text below</button></div>
+      <div class="field"><label for="io">Export text</label><textarea id="io" rows="6" spellcheck="false"></textarea></div>
+      <p id="ioMsg" role="status"></p>
+    </div>
+  </div>
+  <div class="wide"><h2>Citizen wording and languages</h2>
+    <p>Every word a citizen sees on the form can be translated here. Blank rows stay in English. <strong>No Cherokee text is included.</strong> The Nation's language staff would write and approve it.</p>
+    <label class="tick"><input type="checkbox" id="lang"> Show the second language on the Find help page</label>
+    <p class="chr" id="chr" lang="chr"></p><p class="small">Font check: every character in the main Cherokee block displays in this page's own font file.</p>
+    <details><summary>Edit wording</summary><div id="words"></div></details></div>
+</section>
+
+<section id="v-activity" hidden>
+  <div class="hero"><h1 tabindex="-1">Activity</h1><p>What a department would see: totals only, never a household.</p></div>
+  <div class="wide" id="act"></div>
+</section>
+
+<section id="v-about" hidden>
+  <div class="hero"><h1 tabindex="-1">How it works</h1><p>Published rules in, a plain answer out, and staff in charge.</p></div>
+  <div class="wide prose">
+    <h2>What this shows</h2>
+    <ul><li>One set of answers is checked against every program at once.</li><li>Each result gives its reasons and its next step.</li><li>Staff edit limits, reasons and programs without code. A failed test blocks publishing.</li><li>The same code runs a second, fictional Nation with its own rules, wording and history. Use the menu below.</li></ul>
+    <div class="field"><label for="dep">Rules in use</label><select id="dep"></select></div>
+    <h2>How a match is made</h2>
+    <p>Plain rules decide every result. There is no artificial intelligence in the matching. The same answers always give the same result. The tool never approves or denies anyone.</p>
+    <h2>Privacy</h2>
+    <p>Answers stay in this browser tab and are erased when it closes or reloads. Nothing is sent, saved or tracked.</p>
+    <h2>Limits you should know</h2>
+    <ul>
+      <li>Program rules came from public pages read in December 2026. Human Services has not reviewed them.</li>
+      <li>The energy rules come from the fiscal year 2025 plan, the latest one we found. Dollar limits are 150% of the 2026 federal poverty guidelines, divided by 12.</li>
+      <li>The food limits are the federal net income standards for October 2026 to September 2027. The form asks for income before taxes, so an income above the limit goes to staff instead of "no".</li>
+      <li>The emergency program's income limit is not published online. Staff would supply it.</li>
+      <li>"Urgent need" for the emergency program is our assumption.</li>
+      <li>There is no sign-in and no Salesforce or Gadugi Portal connection. Those need access from the Nation.</li>
+      <li>The staff page has no login here because it holds no real data. A live system would require one, with extra sign-in checks.</li>
+    </ul>
+    <h2>Sources</h2><ul id="srcs"></ul>
+    <p class="small">Built by CHIRESEARCH TECHNOLOGIES, LLC with the help of AI-assisted development tools.</p>
+  </div>
+</section>
+</main>
+<script src="engine.js"></script><script src="config.js"></script><script src="app.js"></script>
+</body>
+</html>

@@ -17,6 +17,21 @@
     citizenLabel: "Cherokee Nation citizen",
     placeQuestion: "Where do you live?",
     contact: { name: "Human Services", phone: "918-453-5422" },
+    notice: "This is not a Cherokee Nation service. Every household here is invented. For real help, call Human Services at 918-453-5422.",
+    limits: [
+      "Program rules came from public pages read in December 2026. Human Services has not reviewed them.",
+      "The energy rules come from the fiscal year 2025 plan, the latest one we found. Dollar limits are 150% of the 2026 federal poverty guidelines, divided by 12.",
+      "The food limits are the federal net income standards for October 2026 to September 2027. The form asks for income before taxes, so an income above the limit goes to staff instead of \"no\".",
+      "The emergency program's income limit is not published online. Staff would supply it.",
+      "\"Urgent need\" for the emergency program is our assumption."
+    ],
+    moreSources: [["https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm", "Federal poverty guidelines, 2026"]],
+    journeys: [
+      { id: "elder", label: "An elder living alone", test: "t2", look: ["Energy Assistance and Food Distribution may both fit, from one set of answers.", "The energy result says that homes with someone 60 or older get priority.", "Choose Make a one-page summary. It is short enough to bring to an office or hand to a helper."] },
+      { id: "parent", label: "A single parent", test: "t7", look: ["The child is the only citizen, and three programs may still fit.", "Energy Assistance does not fit. It gives the exact reason: the rule looks at the head of the home or their spouse.", "The shut-off notice counts as an urgent need, so the next step says to call today."] },
+      { id: "away", label: "A citizen living in another state", test: "t5", look: ["None of these four programs serve this address. Each result says the rule is about place, not about the person.", "This is the gap the Nation could fill by adding services for citizens at large on the Staff rules page.", "Change where they live to see the results change at once."] },
+      { id: "access", label: "Someone using a keyboard or screen reader", test: "t1", display: true, look: ["Larger text and high contrast are now on. Turn them off with the buttons above.", "Put the mouse aside. Tab moves between questions, arrow keys choose an answer, and a clear outline shows where you are.", "When an answer changes, a screen reader is told the new count of results without leaving the question."] },
+    ],
     places: [
       ["reservation", "Inside the Cherokee Nation reservation"],
       ["excluded", "Inside the reservation, in Tulsa County south of 56th Street North"],
@@ -152,6 +167,8 @@
     citizenLabel: "Red Cedar citizen",
     placeQuestion: "Where do you live?",
     contact: { name: "Family Services", phone: "555-0142" },
+    notice: "Red Cedar Nation is fictional. Every household and program here is invented.",
+    limits: ["Red Cedar Nation, its programs and its rules are invented. They show a second Nation running the same software."],
     places: [["reservation", "In a Red Cedar district"], ["outside", "Somewhere else"]],
     programs: [
       {
@@ -207,7 +224,9 @@
     source: "Read the program page", summary: "Make a one-page summary", close: "Close summary", print: "Print",
   };
 
-  const data = { deployments: [cherokee, cedar], strings };
+  const sourceNames = { [PLAN]: "Cherokee Nation energy assistance plan, fiscal year 2025", [FNS]: "USDA net monthly income standards for food distribution, fiscal year 2027" };
+  const otherCopy = ["Open the separate Red Cedar Nation copy", "red-cedar/"];
+  const data = { deployments: [cherokee, cedar], strings, sourceNames, otherCopy };
   if (typeof module !== "undefined" && module.exports) module.exports = data;
   else root.CONFIG = data;
 })(typeof window !== "undefined" ? window : globalThis);

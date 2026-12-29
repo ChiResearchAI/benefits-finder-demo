@@ -74,32 +74,64 @@ function drawSummary() {
   const f = Engine.facts(profile), rs = ranked();
   $("summary").innerHTML = `<h2 tabindex="-1" id="sh">${esc(t("results"))}</h2><p>${esc(callLine())}. ${esc(new Date().toLocaleDateString())}</p>
     ${rs.map((r) => `<h3>${esc(r.program.name)}</h3><p style="margin:0"><strong>${esc(statusLabel(r))}.</strong> ${esc((reasons(r, f).find((x) => x.cls === r.status) || {}).text || "")} ${r.status === "no" ? "" : esc(r.program.next)}</p>`).join("")}
-    <p>${esc(t("intro"))}</p><p><strong>Demonstration only.</strong> Not a Cherokee Nation service. The household is invented.</p><p class="row noprint">${framed ? "" : `<button type="button" class="btn main" id="doPrint">${esc(t("print"))}</button>`}<button type="button" class="btn" id="sumClose">${esc(t("close"))}</button></p>`;
+    <p>${esc(t("intro"))}</p><p><strong>Demonstration only.</strong> Not a real service. The household is invented.</p><p class="row noprint">${framed ? "" : `<button type="button" class="btn main" id="doPrint">${esc(t("print"))}</button>`}<button type="button" class="btn" id="sumClose">${esc(t("close"))}</button></p>`;
 }
 function drawText() {
+  $("notice").textContent = S.live.notice || "Every household here is invented.";
   document.querySelectorAll("[data-s]").forEach((e) => (e.textContent = t(e.dataset.s)));
   $("nation").textContent = S.live.name;
   $("preset").innerHTML = S.live.tests.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("") + `<option value="">Start with a blank form</option>`;
 }
-function loadPreset(id) {
+function loadPreset(id, keep) {
+  if (!keep) $("jtext").innerHTML = "";
   const x = S.live.tests.find((h) => h.id === id);
   profile = x ? clone(x.profile) : blank(); $("preset").value = x ? id : ""; drawForm(); drawResults();
 }
-$("preset").addEventListener("change", (e) => loadPreset(e.target.value));
+$("preset").addEventListener("change", (e) => { loadPreset(e.target.value); if (e.target.value) done("household"); });
+const setShow = (id, cls, on) => { document.documentElement.classList.toggle(cls, on); $(id).setAttribute("aria-pressed", String(on)); };
+$("big").addEventListener("click", () => setShow("big", "big", $("big").getAttribute("aria-pressed") !== "true"));
+$("contrast").addEventListener("click", () => setShow("contrast", "hc", $("contrast").getAttribute("aria-pressed") !== "true"));
+const journeys = () => CONFIG.deployments.find((d) => d.id === S.live.id)?.journeys || [];
+function drawJourneys() {
+  $("journeys").hidden = !journeys().length;
+  $("jbtns").innerHTML = journeys().map((j) => `<button type="button" class="btn" data-j="${esc(j.id)}">${esc(j.label)}</button>`).join("");
+}
+$("jbtns").addEventListener("click", (e) => {
+  const j = journeys().find((x) => x.id === e.target.dataset.j); if (!j) return;
+  loadPreset(j.test, true); if (j.display) { setShow("big", "big", true); setShow("contrast", "hc", true); }
+  $("jtext").innerHTML = `<p><strong>${esc(j.label)}.</strong> The answers are filled in below. What to look for:</p><ul>${j.look.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`; done("household");
+});
+
+/* ---------- Five-minute test: a task is ticked only by the real action ---------- */
+const TASKS = [
+  ["household", "Enter a household", "Pick an invented household, follow one person's visit, or type your own.", "#find", "Go to Find help"],
+  ["results", "See which programs may fit, and why", "Read the reasons, then choose Make a one-page summary.", "#find", "Go to Find help"],
+  ["rule", "Change a program rule", "Under General Assistance, find Months lived there and change 6 to 3. No code is involved.", "#staff", "Go to Staff rules"],
+  ["publish", "Test the change, publish it, then undo it", "The test count drops, and publishing is blocked until you accept the new result. Publish it. Then choose Bring back version 1 and publish again.", "#staff", "Go to Staff rules"],
+  ["nation", "Switch to another Nation", "Choose Red Cedar Nation under Rules in use. It is fictional, with its own programs, words and history.", "#about", "Go to How it works"],
+];
+const ticks = new Set();
+function drawTasks() {
+  $("cprog").textContent = ticks.size === TASKS.length ? "All 5 tasks done. You ran the parts that matter most: matching, reasons, rule changes and a second Nation." : `${ticks.size} of ${TASKS.length} tasks done.`;
+  $("tasks").innerHTML = TASKS.map(([id, h, how, to, go]) => `<li><h2>${esc(h)}</h2><p class="st ${ticks.has(id) ? "fit" : "no"}">${ticks.has(id) ? ICON.fit + "Done" : ICON.no + "Not done yet"}</p><p>${esc(how)}</p><p><a href="${to}">${esc(go)}<span> for task: ${esc(h)}</span></a></p></li>`).join("");
+}
+function done(id) { if (!ticks.has(id)) { ticks.add(id); drawTasks(); } }
+$("creset").addEventListener("click", () => { ticks.clear(); undoReady = false; drawTasks(); });
+let undoReady = false;
 $("form").addEventListener("submit", (e) => e.preventDefault());
 $("form").addEventListener("input", (e) => {
   const d = e.target.dataset;
   if (d.m) { profile.members[d.m][d.k] = d.k === "age" ? cleanNum(e.target.value) : e.target.value; }
   else if (d.p) profile[d.p] = cleanNum(e.target.value);
   else if (e.target.type === "radio") profile[e.target.name] = e.target.value;
-  drawResults();
+  drawResults(); done("household");
 });
 $("form").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
   if (e.target.id === "add") { profile.members.push({ role: "child", age: "", tribe: "" }); drawForm(); drawResults(); $("a" + (profile.members.length - 1)).focus(); }
   else if (del) { profile.members.splice(+del.dataset.del, 1); drawForm(); drawResults(); $("add").focus(); }
 });
-$("sumBtn").addEventListener("click", () => { $("summary").hidden = false; drawSummary(); $("sh").focus(); $("sh").scrollIntoView(); });
+$("sumBtn").addEventListener("click", () => { $("summary").hidden = false; drawSummary(); done("results"); $("sh").focus(); $("sh").scrollIntoView(); });
 $("summary").addEventListener("click", (e) => { if (e.target.id === "sumClose") { $("summary").hidden = true; $("sumBtn").focus(); } if (e.target.id === "doPrint") window.print(); });
 
 /* ---------- Staff page ---------- */
@@ -154,7 +186,7 @@ function changes(a, b) {
   if (JSON.stringify(a.tests) !== JSON.stringify(b.tests)) out.push("Expected test results updated");
   return out;
 }
-function drawAll() { drawText(); drawForm(); drawResults(); drawEditor(); drawHistory(); drawWords(); drawActivity(); drawSources(); }
+function drawAll() { drawText(); drawJourneys(); drawForm(); drawResults(); drawEditor(); drawHistory(); drawWords(); drawActivity(); drawSources(); }
 
 $("prog").addEventListener("change", (e) => { progId = e.target.value; drawEditor(); });
 $("editor").addEventListener("input", (e) => {
@@ -164,7 +196,7 @@ $("editor").addEventListener("input", (e) => {
   else if (d.k === "value") c.value = cleanNum(v) || 0;
   else if (d.k === "op") { c.op = v; c.value = defVal(v); if (c.value === undefined) delete c.value; const id = e.target.id; drawEditor(); $(id).focus(); return; }
   else if (d.k === "onUnmet") { if (v === "ask") c.onUnmet = v; else delete c.onUnmet; } else c[d.k] = v;
-  drawTests();
+  drawTests(); if (dirty()) done("rule");
 });
 $("editor").addEventListener("click", (e) => {
   if (e.target.dataset.rm) { prog().conditions.splice(+e.target.dataset.rm, 1); drawEditor(); $("addRule").focus(); }
@@ -181,6 +213,7 @@ $("tests").addEventListener("click", (e) => { if (e.target.id !== "accept") retu
 $("publish").addEventListener("click", () => {
   const who = $("who").value.trim(), note = $("note").value.trim();
   if (!who || !note) { $("pubMsg").textContent = "Add your name and what changed before you publish."; $(who ? "note" : "who").focus(); return; }
+  const before = S.history.slice(0, -1).some((h) => JSON.stringify(h.snapshot) === JSON.stringify(S.draft)); if (before && undoReady) done("publish"); undoReady = true;
   const ch = changes(S.live, S.draft); S.live = clone(S.draft); S.history.push({ when: new Date().toLocaleString(), who, note, changes: ch, snapshot: clone(S.live) });
   $("note").value = ""; $("pubMsg").textContent = "Published. The Find help page now uses these rules."; drawText(); drawForm(); drawResults(); drawTests(); drawHistory(); drawActivity(); drawSources();
 });
@@ -206,7 +239,7 @@ $("imp").addEventListener("click", () => {
 function drawWords() { $("words").innerHTML = Object.entries(CONFIG.strings).map(([k, v]) => `<div class="word"><label for="w-${k}">${esc(v)}</label><input id="w-${k}" data-w="${k}" value="${esc(S.second[k] || "")}"></div>`).join(""); }
 $("words").addEventListener("input", (e) => { S.second[e.target.dataset.w] = e.target.value; if (useSecond) { drawText(); drawForm(); drawResults(); } });
 $("lang").addEventListener("change", (e) => { useSecond = e.target.checked; const v = $("preset").value; drawText(); $("preset").value = v; drawForm(); drawResults(); });
-$("chr").textContent = Array.from({ length: 86 }, (_, i) => String.fromCodePoint(0x13a0 + i)).join(" ");
+if ($("chr")) $("chr").textContent = Array.from({ length: 86 }, (_, i) => String.fromCodePoint(0x13a0 + i)).join(" ");
 
 /* ---------- Activity page: 200 generated households, same every time ---------- */
 function drawActivity() {
@@ -230,15 +263,21 @@ function drawActivity() {
 }
 function drawSources() {
   const seen = new Map(); S.live.programs.forEach((p) => { if (safeUrl(p.url)) seen.set(p.url, `${p.name}, program page, read ${p.readOn}`); });
-  S.live.programs.forEach((p) => p.conditions.forEach((c) => { if (safeUrl(c.source) && !seen.has(c.source)) seen.set(c.source, c.source.includes("liheapch") ? "Cherokee Nation energy assistance plan, fiscal year 2025" : "USDA net monthly income standards for food distribution, fiscal year 2027"); }));
-  if (S.live.id === "demo-a") seen.set("https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm", "Federal poverty guidelines, 2026");
+  S.live.programs.forEach((p) => p.conditions.forEach((c) => { if (safeUrl(c.source) && !seen.has(c.source)) seen.set(c.source, (CONFIG.sourceNames || {})[c.source] || c.source); }));
+  (S.live.moreSources || []).forEach(([u, l]) => seen.set(u, l));
+  const many = CONFIG.deployments.length > 1;
+  $("multi").textContent = many ? "The same code runs a second, fictional Nation with its own rules, wording and history. Use the menu below." : "This is a separate copy with its own files, colors, rules and history. It holds nothing from any other Nation.";
+  $("depBox").hidden = !many; document.querySelectorAll('a[href="#challenge"]').forEach((x) => (x.hidden = !many));
+  $("other").innerHTML = CONFIG.otherCopy ? `<a href="${esc(CONFIG.otherCopy[1])}">${esc(CONFIG.otherCopy[0])}</a>` : "";
+  document.querySelectorAll("#limits .own").forEach((x) => x.remove());
+  $("limits").insertAdjacentHTML("afterbegin", (CONFIG.deployments.find((d) => d.id === S.live.id)?.limits || []).map((x) => `<li class="own">${esc(x)}</li>`).join(""));
   $("srcs").innerHTML = [...seen].map(([u, l]) => `<li><a href="${esc(u)}">${esc(l)}</a></li>`).join("") || "<li>The fictional Nation's rules are invented.</li>";
 }
 $("dep").innerHTML = CONFIG.deployments.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join("");
-$("dep").addEventListener("change", (e) => { S = stores[e.target.value]; progId = ""; useSecond = false; $("lang").checked = false; $("summary").hidden = true; $("pubMsg").textContent = ""; $("io").value = ""; $("ioMsg").textContent = ""; drawAll(); loadPreset(S.live.tests[0].id); });
+$("dep").addEventListener("change", (e) => { S = stores[e.target.value]; done("nation"); progId = ""; useSecond = false; $("lang").checked = false; $("summary").hidden = true; $("pubMsg").textContent = ""; $("io").value = ""; $("ioMsg").textContent = ""; drawAll(); loadPreset(S.live.tests[0].id); });
 
 /* ---------- Navigation ---------- */
-const views = ["find", "staff", "activity", "about"];
+const views = ["find", "challenge", "staff", "activity", "about"];
 function route(e) {
   const h = location.hash.slice(1); if (h === "main") return; const v = views.includes(h) ? h : "find";
   views.forEach((x) => ($("v-" + x).hidden = x !== v));
@@ -246,5 +285,5 @@ function route(e) {
   if (e) { const el = $("v-" + v).querySelector("h1"); el.tabIndex = -1; el.focus(); scrollTo(0, 0); }
 }
 addEventListener("hashchange", route);
-drawAll(); loadPreset(S.live.tests[0].id); route();
+drawAll(); drawTasks(); loadPreset(S.live.tests[0].id); route();
 }

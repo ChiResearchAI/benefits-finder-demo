@@ -5,27 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Benefits finder demonstration</title>
 <meta name="claude:search" content="A working demonstration of a benefits finder. A person answers household questions once and sees which programs may fit, with reasons. Staff can edit rules, test them, publish and undo. White page with a cobalt header and marigold accents. Uses invented households only.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<aside class="demo" aria-label="Demonstration notice"><strong>Demonstration only.</strong> This is not a Cherokee Nation service. Every household here is invented. For real help, call Human Services at 918-453-5422.</aside>
+<aside class="demo" aria-label="Demonstration notice"><strong>Demonstration only.</strong> <span id="notice"></span></aside>
 <header>
   <p class="brand">Benefits finder <span id="nation"></span></p>
-  <nav aria-label="Main"><a href="#find">Find help</a><a href="#staff">Staff rules</a><a href="#activity">Activity</a><a href="#about">How it works</a></nav>
+  <nav aria-label="Main"><a href="#find">Find help</a><a href="#challenge">Five-minute test</a><a href="#staff">Staff rules</a><a href="#activity">Activity</a><a href="#about">How it works</a></nav>
 </header>
 <main id="main" tabindex="-1">
 
 <section id="v-find">
   <div class="hero"><h1 data-s="title"></h1><p data-s="intro"></p>
     <div class="try"><label for="preset">Try an invented household</label><select id="preset"></select></div>
+    <div class="show" role="group" aria-label="Display choices"><button type="button" class="btn" id="big" aria-pressed="false">Larger text</button><button type="button" class="btn" id="contrast" aria-pressed="false">High contrast</button></div>
   </div>
+  <div class="wide" id="journeys" hidden><h2>Follow one person's visit</h2><div class="row" id="jbtns"></div><div id="jtext" role="status"></div></div>
   <div class="two">
     <form id="form" autocomplete="off"></form>
     <div><h2 id="rh" tabindex="-1" data-s="results"></h2><p id="live" role="status"></p><div id="results"></div>
       <button type="button" id="sumBtn" class="btn" data-s="summary"></button></div>
   </div>
   <div id="summary" hidden></div>
+</section>
+
+<section id="v-challenge" hidden>
+  <div class="hero"><h1 tabindex="-1">Test it yourself in five minutes</h1><p>Five tasks. Each one is marked done only when you have really done it. Nothing you do here is saved or sent.</p></div>
+  <div class="wide prose"><p id="cprog" role="status"></p><ol id="tasks" class="tasks"></ol>
+    <button type="button" class="btn" id="creset">Start over</button></div>
 </section>
 
 <section id="v-staff" hidden>
@@ -71,19 +82,14 @@
   <div class="hero"><h1 tabindex="-1">How it works</h1><p>Published rules in, a plain answer out, and staff in charge.</p></div>
   <div class="wide prose">
     <h2>What this shows</h2>
-    <ul><li>One set of answers is checked against every program at once.</li><li>Each result gives its reasons and its next step.</li><li>Staff edit limits, reasons and programs without code. A failed test blocks publishing.</li><li>The same code runs a second, fictional Nation with its own rules, wording and history. Use the menu below.</li></ul>
-    <div class="field"><label for="dep">Rules in use</label><select id="dep"></select></div>
+    <ul><li>One set of answers is checked against every program at once.</li><li>Each result gives its reasons and its next step.</li><li>Staff edit limits, reasons and programs without code. A failed test blocks publishing.</li><li><span id="multi"></span></li></ul>
+    <div class="field" id="depBox"><label for="dep">Rules in use</label><select id="dep"></select></div><p id="other"></p>
     <h2>How a match is made</h2>
     <p>Plain rules decide every result. There is no artificial intelligence in the matching. The same answers always give the same result. The tool never approves or denies anyone.</p>
     <h2>Privacy</h2>
     <p>Answers stay in this browser tab and are erased when it closes or reloads. Nothing is sent, saved or tracked.</p>
     <h2>Limits you should know</h2>
-    <ul>
-      <li>Program rules came from public pages read in December 2026. Human Services has not reviewed them.</li>
-      <li>The energy rules come from the fiscal year 2025 plan, the latest one we found. Dollar limits are 150% of the 2026 federal poverty guidelines, divided by 12.</li>
-      <li>The food limits are the federal net income standards for October 2026 to September 2027. The form asks for income before taxes, so an income above the limit goes to staff instead of "no".</li>
-      <li>The emergency program's income limit is not published online. Staff would supply it.</li>
-      <li>"Urgent need" for the emergency program is our assumption.</li>
+    <ul id="limits">
       <li>There is no sign-in and no Salesforce or Gadugi Portal connection. Those need access from the Nation.</li>
       <li>The staff page has no login here because it holds no real data. A live system would require one, with extra sign-in checks.</li>
     </ul>
